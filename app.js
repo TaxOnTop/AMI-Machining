@@ -91,6 +91,26 @@ const parts = [
     "Interlocking profiles",
     "The matching wire-cut profiles fit together with almost no clearance.",
   ],
+  [
+    "turning",
+    "CNC-turned parts",
+    "The stepped shafts and hollow housings show how a lathe can cut several diameters on a single part.",
+  ],
+  [
+    "plate",
+    "Miniature hole pattern",
+    "A screw and a dime give a sense of the scale of the holes in this small square plate.",
+  ],
+  [
+    "springs",
+    "Contact springs",
+    "Four tiny coils sit beside a measuring scale. Each spring is only a few turns long.",
+  ],
+  [
+    "micro",
+    "Recessed features",
+    "A penny sits beside a pattern of fine holes at the bottom of a machined pocket.",
+  ],
 ];
 const modal = $("#modal"),
   content = $("#content");
@@ -132,7 +152,7 @@ links.innerHTML = '<a href="#capabilities">All capabilities</a>';
 services.slice(0, 6).forEach(([name, image, short], i) => {
   links.innerHTML += `<button data-service="${i}">${name}</button>`;
 });
-[2, 0, 1, 5, 3, 4].forEach((i) => {
+[0, 1, 2, 5, 3, 4].forEach((i) => {
   const [name, image, short] = services[i];
   $("#cards").innerHTML +=
     `<button class="card" data-service="${i}">${[2, 5].includes(i) ? `<video autoplay muted loop playsinline disablepictureinpicture preload="none" poster="assets/${image}-poster.webp" src="assets/${image}.mp4" aria-hidden="true"></video>` : `<img loading="lazy" src="assets/${image}.webp" alt="">`}<div><strong>${name}${icon("arrow-up-right")}</strong><p>${short}</p></div></button>`;
@@ -169,7 +189,7 @@ function selectPart(i) {
   $("#projectImage").alt = name;
   $("#projectName").textContent = name;
   $("#projectText").textContent = text;
-  $("#index").textContent = String(project + 1).padStart(2, "0") + " / 08";
+  $("#index").textContent = String(project + 1).padStart(2, "0") + " / " + parts.length;
   $("#featured").dataset.photo = project;
   document
     .querySelectorAll("[data-thumb]")
