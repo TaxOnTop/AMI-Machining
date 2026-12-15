@@ -133,33 +133,25 @@ const nav = $("nav"),
   drop = $("#drop"),
   links = $("#links"),
   menu = $("#menu");
-const dropdowns = [drop, $("#machineDrop")];
-function showDropdown(active) {
-  for (const trigger of dropdowns) {
-    const panel = document.getElementById(trigger.getAttribute("aria-controls"));
-    panel.hidden = trigger !== active;
-    trigger.setAttribute("aria-expanded", trigger === active);
-  }
+function showDropdown(open) {
+  links.hidden = !open;
+  drop.setAttribute("aria-expanded", open);
 }
 function closeNav() {
-  showDropdown(null);
+  showDropdown(false);
   nav.classList.remove("open");
   menu.setAttribute("aria-expanded", false);
 }
 menu.onclick = () => {
-  showDropdown(null);
+  showDropdown(false);
   menu.setAttribute("aria-expanded", nav.classList.toggle("open"));
 };
-for (const trigger of dropdowns) {
-  trigger.onclick = () =>
-    showDropdown(trigger.getAttribute("aria-expanded") === "true" ? null : trigger);
-}
+drop.onclick = () => showDropdown(links.hidden);
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  const active = dropdowns.find(trigger => trigger.getAttribute("aria-expanded") === "true");
-  if (active) {
-    showDropdown(null);
-    active.focus();
+  if (!links.hidden) {
+    showDropdown(false);
+    drop.focus();
   } else if (nav.classList.contains("open")) {
     closeNav();
     menu.focus();
@@ -185,7 +177,7 @@ function detail(i) {
 }
 document.addEventListener("click", (e) => {
   const button = e.target.closest("a,button");
-  if (button !== menu && !dropdowns.includes(button)) closeNav();
+  if (button !== menu && button !== drop) closeNav();
   if (!button) return;
   const { service, quote, photo } = button.dataset;
   if (service !== undefined) detail(+service);

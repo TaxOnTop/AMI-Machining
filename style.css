@@ -123,7 +123,7 @@ h2 span {
 .sub {
   position: relative;
 }
-:is(#links, #machineLinks) {
+#links {
   position: absolute;
   top: 36px;
   width: 235px;
@@ -133,13 +133,13 @@ h2 span {
   box-shadow: 0 10px 30px #0003;
   border-radius: 6px;
 }
-:is(#links, #machineLinks) > * {
+#links > * {
   display: block;
   padding: 11px;
   text-align: left;
   width: 100%;
 }
-:is(#links, #machineLinks) > *:hover {
+#links > *:hover {
   background: #eee;
 }
 nav a:hover,
@@ -640,7 +640,7 @@ pre {
     max-height: 80vh;
     overflow: auto;
   }
-  :is(#links, #machineLinks) {
+  #links {
     position: static;
     margin-top: 10px;
   }
@@ -816,14 +816,14 @@ p,
 .statbg,
 #facility,
 .card,
-:is(#links, #machineLinks),
+#links,
 dialog,
 pre {
   background: #252525;
   color: #f6f6f7;
   border-color: #282b2d;
 }
-:is(#links, #machineLinks) > *:hover,
+#links > *:hover,
 #close,
 .progress {
   background: #272a2c;
@@ -1088,7 +1088,7 @@ dd {
 header,
 footer.dark,
 .statbg,
-:is(#links, #machineLinks),
+#links,
 nav.open {
   background: var(--navy);
 }
@@ -1511,7 +1511,7 @@ dt {
   height: 14px;
   vertical-align: middle;
 }
-:is(#links, #machineLinks) > *:hover {
+#links > *:hover {
   background: #303030;
 }
 @media (max-width: 380px) {
@@ -1590,25 +1590,4 @@ dt {
   }
 }
 
-.machine-nav, #machineDrop {
-  display: flex;
-  align-items: center;
-}
-#machineDrop {
-  width: 32px;
-  height: 36px;
-  margin: -8px -8px -8px 0;
-  justify-content: center;
-  border-radius: 4px;
-}
-#machineDrop:hover { background: #ffffff20; }
-#machineDrop svg { width: 15px; }
-.sub [aria-expanded="true"] svg { transform: rotate(180deg); }
-@media (max-width: 900px) {
-  #machineDrop {
-    height: 44px;
-    width: 44px;
-    margin: -12px 0 -12px 4px;
-  }
-  #machineDrop svg { width: 19px; }
-}
+#drop[aria-expanded="true"] svg { transform: rotate(180deg); }
