@@ -9,7 +9,7 @@ All photography, video and company branding came from the [AMI Machining media l
 | gear | [Precision-Wire-EDM-gear.jpg](https://wireedm.com/wp-content/uploads/2021/05/Precision-Wire-EDM-gear.jpg) |
 | turning | [CNC-Lathe-Parts-AMI-Machining-1-scaled.jpg](https://wireedm.com/wp-content/uploads/2021/04/CNC-Lathe-Parts-AMI-Machining-1-scaled.jpg) |
 | hole | [Small-Hole-EDM-scaled.jpg](https://wireedm.com/wp-content/uploads/2024/04/Small-Hole-EDM-scaled.jpg) |
-| grind | [16-24ex-Okamoto.jpg](https://wireedm.com/wp-content/uploads/2021/05/16-24ex-Okamoto.jpg) |
+| grind | [Surface-Grinding-W.mp4, frame at 2.73 s](https://wireedm.com/wp-content/uploads/2021/04/Surface-Grinding-W.mp4) |
 | array | [Wire-EDM-prototype-antenna2-scaled.jpg](https://wireedm.com/wp-content/uploads/2021/05/Wire-EDM-prototype-antenna2-scaled.jpg) |
 | covers | [CNC-Milled-Cover-plates-scaled.jpg](https://wireedm.com/wp-content/uploads/2021/05/CNC-Milled-Cover-plates-scaled.jpg) |
 | pins | [Plastic-Injection-Mold-Core-Pin.jpg](https://wireedm.com/wp-content/uploads/2021/04/Plastic-Injection-Mold-Core-Pin.jpg) |
@@ -31,6 +31,6 @@ All photography, video and company branding came from the [AMI Machining media l
 
 ## Homepage film
 
-The banner uses 00:49.6–01:08.1 from the supplied [AMI web introduction](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Introduction-Web.mp4), matching the original homepage file. The clip keeps its original 1280 × 448 video stream and aspect ratio. The separate facility reel is unchanged.
+The banner uses 00:49.6–01:08.1 from the supplied [AMI web introduction](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Introduction-Web.mp4), matching the original homepage file. The clip keeps its original 1280 × 448 video stream and aspect ratio. The facility reel joins 00:04.2–00:09.8 and 00:17.45–00:45.2 of the shop video to skip CNC turning.
 
 AMI's Divi stylesheet uses #14213D on the header and footer, #303030 on the main section and #FFFFFF for lettering.

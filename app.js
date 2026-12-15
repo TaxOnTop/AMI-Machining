@@ -160,7 +160,7 @@ services.slice(0, 6).forEach(([name, image, short], i) => {
 function detail(i) {
   const [name, image, , description, capacity] = services[i];
   show(
-    `<img class="detail" src="assets/${image}.webp" alt=""><div class="tag">Capability</div><h2 id="title">${name}</h2><p>${description}</p><p><strong>${capacity}</strong></p><div class="foot"><button class="btn" data-quote="${i}">Start Online Quote ${icon("arrow-up-right")}</button></div>`,
+    `<img class="detail" src="assets/${image}.webp?v=6" alt=""><div class="tag">Capability</div><h2 id="title">${name}</h2><p>${description}</p><p><strong>${capacity}</strong></p><div class="foot"><button class="btn" data-quote="${i}">Start Online Quote ${icon("arrow-up-right")}</button></div>`,
   );
 }
 document.addEventListener("click", (e) => {

@@ -1152,8 +1152,19 @@ body,
 }
 .intro .tag {
   grid-column: 1;
+  color: white;
+  font-size: clamp(17px, 1.32vw, 21px);
+  font-weight: 730;
+  letter-spacing: .075em;
+  line-height: 15px;
+  gap: .75em;
+}
+.intro .tag span + span {
   color: #e0e0e0;
-  font-size: 12px;
+  font-size: .8em;
+  font-weight: 550;
+  border-left: 1px solid #ffffff80;
+  padding-left: .9em;
 }
 h1 {
   grid-column: 1;
@@ -1400,8 +1411,9 @@ dt {
     padding-top: 26px;
   }
   .intro .tag {
-    font-size: 10px;
-    letter-spacing: 1.3px;
+    font-size: clamp(13px, 3.8vw, 16px);
+    line-height: 12px;
+    letter-spacing: .045em;
   }
   h1 {
     font-size: 9.15vw;
@@ -1561,4 +1573,8 @@ dt {
 }
 .actions [data-quote]:active {
   transform: translateY(1px);
+}
+.detail[src*="grind.webp"] {
+  height: auto;
+  aspect-ratio: 16 / 9;
 }
