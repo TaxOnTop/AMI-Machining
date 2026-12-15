@@ -28,3 +28,10 @@ All photography, video and company branding came from the [AMI Machining media l
 | shopVideo | [AMI-Machining-Introduction.mp4](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Introduction.mp4) |
 | turningVideo | [CNC-Turning.mp4](https://wireedm.com/wp-content/uploads/2021/05/CNC-Turning.mp4) |
 | grindVideo | [Surface-Grinding-W.mp4](https://wireedm.com/wp-content/uploads/2021/04/Surface-Grinding-W.mp4) |
+
+## Homepage film
+
+The hero uses the two MP4 sources from the video elements in the [original homepage HTML](https://wireedm.com/). The local versions start at the milling sequence, end before shipping, and preserve the original video streams.
+
+- [Desktop](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Introduction-Web.mp4) → hero-Web.mp4 and poster
+- [Mobile](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Introduction-Mobile.mp4) → hero-Mobile.mp4

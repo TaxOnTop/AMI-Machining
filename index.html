@@ -15,8 +15,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css" />
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="style.css?v=3" />
+    <script defer src="app.js?v=3"></script>
   </head>
   <body id="top">
     <header>
@@ -53,24 +53,33 @@
     </header>
     <main>
       <section class="hero" aria-label="Machining at AMI">
-        <div id="slides">
-          <img
-            class="active"
-            src="assets/mill.webp"
-            fetchpriority="high"
-            alt="Five-axis milling of hardened tool steel"
-          /><img src="assets/probe.webp" alt="Probing a machined part" /><img
-            src="assets/race.webp"
-            alt="Milling racing components"
-          />
+        <div class="footage">
+          <video
+            id="heroFilm"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="auto"
+            disablepictureinpicture
+            poster="assets/hero.webp"
+            aria-label="AMI milling, turning and electrical discharge machining"
+          >
+            <source
+              media="(max-width: 640px)"
+              src="assets/hero-Mobile.mp4"
+              type="video/mp4"
+            />
+            <source src="assets/hero-Web.mp4" type="video/mp4" />
+          </video>
         </div>
         <div class="wrap lead">
           <div class="intro">
-            <div class="tag">Hayden, Idaho <b></b> Est. 1993</div>
-            <h1>Precision Wire EDM<br />&amp; CNC Machining<span>.</span></h1>
+            <div class="tag">AMI Machining &nbsp; / &nbsp; Since 1993</div>
+            <h1>Precision Wire EDM<br />&amp; CNC Machining</h1>
             <p>
-              From one-off prototypes to production runs, we machine
-              tight-tolerance parts for customers across the U.S.
+              From a single prototype to a full production run, our Idaho shop
+              machines parts to your drawings.
             </p>
             <div class="actions">
               <button data-quote class="btn">
@@ -80,17 +89,19 @@
               ></a>
             </div>
           </div>
-          <div class="deck">
-            <button class="round" aria-label="Previous photo" id="prev">
-              <i data-i="arrow-left"></i></button
-            ><button class="round" aria-label="Next photo" id="next">
-              <i data-i="arrow-right"></i></button
-            ><strong id="num">01</strong>
-            <div class="track"><div></div></div>
-            03
-            <div class="caption" aria-live="polite">
-              <i data-i="crosshair"></i><span id="caption">5-Axis Milling</span>
-            </div>
+          <div class="location">
+            <a
+              href="https://www.google.com/maps/search/?api=1&amp;query=11784+N+Tracey+Rd+Hayden+ID+83835"
+              target="_blank"
+              rel="noopener"
+              ><i data-i="map-pin"></i>11784 N. Tracey Rd., Hayden, ID 83835</a
+            >
+            <a href="tel:+12087723996"><i data-i="phone"></i>208-772-3996</a>
+            <button id="playback" aria-label="Pause video">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M8 5v14M16 5v14" stroke-width="3" />
+              </svg>
+            </button>
           </div>
         </div>
       </section>
@@ -116,7 +127,7 @@
       </div>
       <section id="capabilities" class="wrap block">
         <div class="tag">Our capabilities</div>
-        <h2>What we machine<span>.</span></h2>
+        <h2>What we machine</h2>
         <div id="cards" class="grid"></div>
       </section>
       <section class="dark" id="facility">
@@ -124,7 +135,7 @@
           <div class="shop-copy">
             <div>
               <div class="tag">Our facility</div>
-              <h2>Inside the shop<span>.</span></h2>
+              <h2>Inside the shop</h2>
             </div>
             <div>
               <p>
@@ -156,7 +167,7 @@
       <section class="wrap block split" id="about">
         <div>
           <div class="tag">About AMI</div>
-          <h2>Idaho roots. Nationwide reach<span>.</span></h2>
+          <h2>Idaho roots. Nationwide reach</h2>
           <p>
             John Grimm began his tool and die apprenticeship at 18. In 1993, he
             founded AMI Machining in Hayden, Idaho. Today, our team makes
@@ -180,7 +191,7 @@
       </section>
       <section id="gallery" class="wrap block">
         <div class="tag">Project gallery</div>
-        <h2>Parts from our shop<span>.</span></h2>
+        <h2>Parts from our shop</h2>
         <div class="grid" id="parts"></div>
         <button class="btn more" id="more">
           Show more parts <i data-i="plus"></i>
@@ -195,7 +206,12 @@
         <div class="contacts">
           <div>
             <img class="logo" src="assets/ami.png" alt="AMI Machining" />
-            <p>11784 N. Tracey Rd.<br />Hayden, ID 83835</p>
+            <a
+              href="https://www.google.com/maps/search/?api=1&amp;query=11784+N+Tracey+Rd+Hayden+ID+83835"
+              target="_blank"
+              rel="noopener"
+              >11784 N. Tracey Rd.<br />Hayden, ID 83835</a
+            >
           </div>
           <div>
             <strong>Sales &amp; quotes</strong

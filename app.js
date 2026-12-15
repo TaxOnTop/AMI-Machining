@@ -57,6 +57,8 @@ const parts = [
   ["turning", "CNC-turned components"],
   ["pins", "Injection mold core pins"],
   ["race", "Five-axis machining"],
+  ["probe", "Checking part alignment"],
+  ["mill", "Milling hardened tool steel"],
   ["fixture", "Specialty fixture"],
   ["wave", "Satellite waveguide transformer"],
   ["springs", "Contact springs"],
@@ -127,20 +129,6 @@ document.addEventListener("click", (e) => {
   }
   if (photo !== undefined) viewPart(+photo);
 });
-let slide = 0;
-function move(amount) {
-  slide = (slide + amount + 3) % 3;
-  document
-    .querySelectorAll("#slides img")
-    .forEach((img, i) => img.classList.toggle("active", i === slide));
-  $("#caption").textContent = ["5-Axis Milling", "Part Probing", "CNC Milling"][
-    slide
-  ];
-  $("#num").textContent = "0" + (slide + 1);
-  $(".track div").style.width = ((slide + 1) * 100) / 3 + "%";
-}
-$("#next").onclick = () => move(1);
-$("#prev").onclick = () => move(-1);
 $("#parts").innerHTML = parts
   .map(
     ([image, name], i) =>
@@ -165,13 +153,34 @@ let request = {};
 const quoteEndpoint = "";
 const sales = "sales@wireedm.com";
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const heroFilm = $("#heroFilm");
+const playback = $("#playback");
+let playHero = !motion.matches;
+function updateControl() {
+  playback.setAttribute(
+    "aria-label",
+    heroFilm.paused ? "Play video" : "Pause video",
+  );
+  playback.innerHTML = heroFilm.paused
+    ? icon("play")
+    : '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>';
+}
+heroFilm.onplay = heroFilm.onpause = updateControl;
+playback.onclick = () => {
+  playHero = heroFilm.paused;
+  if (playHero) heroFilm.play().catch(updateControl);
+  else heroFilm.pause();
+};
+updateControl();
 const visibility = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
-    if (isIntersecting && !motion.matches) target.play().catch(() => {});
+    if (isIntersecting && (target === heroFilm ? playHero : !motion.matches))
+      target.play().catch(() => {});
     else target.pause();
   }
 });
 function observeVideos() {
+  playHero = !motion.matches;
   document.querySelectorAll("video").forEach((v) => {
     v.muted = true;
     v.autoplay = !motion.matches;
@@ -199,9 +208,15 @@ const features = [
 ];
 function processHint() {
   if (request.specific) return request.specific;
-  if (request.material === "Plastic" && [1, 2, 3].includes(request.feature))
-    return "Check material and cutting method";
-  return features[request.feature][2];
+  return [
+    ...new Set(
+      request.features.map((i) =>
+        request.material === "Plastic" && [1, 2, 3].includes(i)
+          ? "Check material and cutting method"
+          : features[i][2],
+      ),
+    ),
+  ].join(", ");
 }
 const fields = [
   [
@@ -254,29 +269,72 @@ function step(n) {
   const start = request.specific ? 3 : 1;
   const intro = `<div class="tag">Quote · Step ${n - start + 1} of ${5 - start}</div><div class="progress"><div style="width:${((n - start + 1) * 100) / (5 - start)}%"></div></div><h2 id="title">${title}</h2>`;
   const back = '<button type="button" id="back">← Back</button>';
-  if (n <= 2) {
-    const key = n === 1 ? "job" : "feature";
-    const items = n === 1 ? jobs : features;
+  if (n === 1) {
     show(
       intro +
-        `<p>${n === 1 ? "Choose one to get started. No drawings needed." : "Pick the closest match. AMI will work out how to make it."}</p><div class="options">${items.map(([name, hint, symbol], i) => `<button class="${request[key] === i ? "chosen" : ""}" data-choice="${i}">${n === 1 ? icon(symbol) : ""}<span>${name}<small>${hint}</small></span></button>`).join("")}</div>${n === 2 ? `<div class="foot">${back}</div>` : ""}`,
+        '<p>Choose one to get started. No drawings needed.</p><div class="options">' +
+        jobs
+          .map(
+            ([name, hint, symbol], i) =>
+              `<button class="${request.job === i ? "chosen" : ""}" data-choice="${i}">${icon(symbol)}<span>${name}<small>${hint}</small></span></button>`,
+          )
+          .join("") +
+        "</div>",
     );
     document.querySelectorAll("[data-choice]").forEach(
       (b) =>
         (b.onclick = () => {
-          request[key] = +b.dataset.choice;
-          step(n + 1);
+          request.job = +b.dataset.choice;
+          step(2);
         }),
     );
-    if (n === 2) $("#back").onclick = () => step(1);
+    return;
+  }
+  if (n === 2) {
+    const selected = new Set(request.features || []);
+    show(
+      intro +
+        '<p>Choose all that apply. AMI will work out how to make it.</p><div class="options multi">' +
+        features
+          .map(
+            ([name, hint], i) =>
+              `<button data-choice="${i}"><span>${name}<small>${hint}</small></span>${icon("check")}</button>`,
+          )
+          .join("") +
+        `</div><div class="foot">${back}<button class="btn" id="continue">Continue ${icon("arrow-right")}</button></div>`,
+    );
+    const buttons = document.querySelectorAll("[data-choice]");
+    function sync() {
+      request.features = [...selected];
+      buttons.forEach((b, i) =>
+        b.setAttribute("aria-pressed", selected.has(i)),
+      );
+      $("#continue").disabled = !selected.size;
+    }
+    buttons.forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          if (selected.has(i)) selected.delete(i);
+          else {
+            if (i === features.length - 1) selected.clear();
+            else selected.delete(features.length - 1);
+            selected.add(i);
+          }
+          sync();
+        }),
+    );
+    sync();
+    $("#back").onclick = () => step(1);
+    $("#continue").onclick = () => step(3);
     return;
   }
   if (n === 3) {
     show(
       intro +
-        `<p>Estimates are fine. You can sort out the specifics by email.</p><form>${fields.map(([key, label, choices]) => `<label>${label}<select required name="${key}">${key === "quantity" ? '<option value="" disabled selected>Choose a range</option>' : ""}${choices.map((choice) => `<option>${choice}</option>`).join("")}</select></label>`).join("")}<div class="foot">${back}<button class="btn">Continue ${icon("arrow-right")}</button></div></form>`,
+        `<p>Estimates are fine. You can sort out the specifics by email.</p><form>${fields.map(([key, label, choices]) => `<label>${label}<select required name="${key}">${key === "quantity" ? '<option value="" disabled selected>Choose a range</option>' : ""}${choices.map((choice) => `<option>${choice}</option>`).join("")}</select></label>`).join("")}<label>Short description (optional)<input name="description" maxlength="120" placeholder="e.g. Aluminum shaft with two cross holes"></label><div class="foot">${back}<button class="btn">Continue ${icon("arrow-right")}</button></div></form>`,
     );
     const form = $("form");
+    form.elements.description.value = request.description || "";
     for (const [key] of fields)
       if (request[key]) form.elements[key].value = request[key];
     const save = () =>
@@ -301,17 +359,21 @@ function step(n) {
       ? [["Service", r.specific]]
       : [
           ["Project", jobs[r.job][0]],
-          ["Part", features[r.feature][0]],
+          ["Features", r.features.map((i) => features[i][0]).join(", ")],
         ]),
     ["Quantity", r.quantity],
     ["Material", r.material],
     ["Timing", r.timing],
+    ...(r.description.trim() ? [["Note", r.description.trim()]] : []),
   ];
   show(
     intro +
-      `<form><dl>${details.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join("")}</dl><label>Email address<input type="email" name="email" autocomplete="email" required maxlength="150" placeholder="you@company.com"></label><p id="status" role="status">${quoteEndpoint ? "AMI will email you about pricing and timing." : "Send the draft in your email app. It goes to " + sales + " with you copied. You can add drawings and details there."}</p><div class="foot">${back}<button class="btn">${quoteEndpoint ? "Send request" : "Open email draft"} ${icon("mail")}</button></div>${quoteEndpoint ? "" : '<button type="button" id="copy">Copy request instead</button>'}</form>`,
+      `<form><dl>${details.map(([key, value]) => `<div><dt>${key}</dt><dd></dd></div>`).join("")}</dl><label>Email address<input type="email" name="email" autocomplete="email" required maxlength="150" placeholder="you@company.com"></label><p id="status" role="status">${quoteEndpoint ? "AMI will email you about pricing and timing." : "Send the draft in your email app. It goes to " + sales + " with you copied. You can add drawings and details there."}</p><div class="foot">${back}<button class="btn">${quoteEndpoint ? "Send request" : "Open email draft"} ${icon("mail")}</button></div>${quoteEndpoint ? "" : '<div class="alternatives"><button type="button" id="gmail">Open in Gmail</button><button type="button" id="copy">Copy request</button></div>'}</form>`,
   );
   const form = $("form");
+  form
+    .querySelectorAll("dd")
+    .forEach((dd, i) => (dd.textContent = details[i][1]));
   form.elements.email.value = r.email || "";
   $("#back").onclick = () => {
     r.email = form.elements.email.value;
@@ -327,11 +389,27 @@ function step(n) {
       "",
       ...details.map((pair) => pair.join(": ")),
       "Contact: " + r.email,
-      ...(r.specific
-        ? []
-        : ["Possible process for AMI to confirm: " + processHint()]),
+      ...(r.specific ? [] : ["For AMI to evaluate: " + processHint()]),
     ].join("\n");
   }
+  if ($("#gmail"))
+    $("#gmail").onclick = () => {
+      if (!form.reportValidity()) return;
+      const body = draft();
+      const params = new URLSearchParams({
+        view: "cm",
+        fs: "1",
+        to: sales,
+        cc: r.email,
+        su: subject,
+        body,
+      });
+      window.open(
+        "https://mail.google.com/mail/?" + params.toString(),
+        "_blank",
+        "noopener,noreferrer",
+      );
+    };
   if ($("#copy"))
     $("#copy").onclick = async () => {
       if (!form.reportValidity()) return;
@@ -378,6 +456,10 @@ function step(n) {
       }
       return;
     }
+    $("#status").textContent =
+      "Send the draft in your email app. If it didn’t open, use Gmail or copy your request and email " +
+      sales +
+      ".";
     location.href =
       "mailto:" +
       sales +
