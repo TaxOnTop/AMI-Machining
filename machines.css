@@ -1,0 +1,163 @@
+#nav [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 7px;
+}
+.equipment {
+  max-width: 1320px;
+}
+.machine-intro {
+  padding: clamp(44px, 5vw, 80px) 0 38px;
+}
+.equipment h1 {
+  margin: 18px 0;
+  font-size: clamp(52px, 5.3vw, 84px);
+}
+.equipment p {
+  color: #e0e0e0;
+  max-width: 68ch;
+}
+.machine-intro p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 26px;
+  font-weight: 620;
+  font-size: 15px;
+}
+.jump a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.equipment-row {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  gap: 6%;
+  align-items: center;
+  padding: clamp(42px, 5vw, 80px) 0;
+  border-top: 1px solid #ffffff30;
+  scroll-margin-top: 12px;
+}
+.machine-photo {
+  border-radius: 6px;
+  overflow: hidden;
+}
+.machine-photo img {
+  width: 100%;
+  height: auto;
+}
+#milling .machine-photo {
+  background: white;
+}
+#milling img {
+  max-width: 380px;
+  margin: auto;
+}
+.equipment h2 {
+  font-size: clamp(30px, 2.8vw, 46px);
+  margin: 18px 0;
+  line-height: 1.12;
+}
+.spec table {
+  margin-top: 26px;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+.spec th,
+.spec td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #ffffff26;
+  text-align: left;
+}
+.spec thead {
+  background: var(--navy);
+  font-size: 13px;
+}
+.spec tbody th {
+  font-weight: 500;
+  color: #e0e0e0;
+  width: 40%;
+}
+.spec td {
+  width: 30%;
+  font-weight: 600;
+}
+.spec .note {
+  font-size: 13px;
+  margin-top: 16px;
+  color: #ccc;
+}
+.supporting {
+  border-top: 1px solid #ffffff30;
+  padding: 64px 0 80px;
+}
+.support-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4%;
+  margin-top: 30px;
+}
+.support-grid img {
+  border-radius: 6px;
+  aspect-ratio: 1.8;
+}
+.support-grid h2 {
+  font-size: clamp(24px, 2vw, 34px);
+  margin: 22px 0 12px;
+}
+@media (max-width: 970px) {
+  .equipment-row {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .machine-photo {
+    max-width: 650px;
+    width: 100%;
+    margin: auto;
+  }
+  .machine-photo img {
+    max-height: 380px;
+    object-fit: contain;
+  }
+  .equipment {
+    max-width: 700px;
+  }
+}
+@media (max-width: 640px) {
+  .jump {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: 14px;
+    gap: 18px 8px;
+  }
+  .support-grid {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .machine-intro {
+    padding: 40px 0 30px;
+  }
+  .spec table {
+    font-size: 13px;
+  }
+  .spec th,
+  .spec td {
+    padding: 11px 5px;
+  }
+  .spec td {
+    overflow-wrap: anywhere;
+  }
+  .spec tbody th {
+    width: 35%;
+  }
+  .equipment .tag {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+}

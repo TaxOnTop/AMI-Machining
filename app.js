@@ -148,15 +148,18 @@ drop.onclick = () => toggleLinks(links.hidden);
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeNav();
 });
-links.innerHTML = '<a href="#capabilities">All capabilities</a>';
+const home = $("#capabilities") ? "" : "./";
+links.innerHTML = `<a href="${home}#capabilities">All capabilities</a>`;
 services.slice(0, 6).forEach(([name, image, short], i) => {
   links.innerHTML += `<button data-service="${i}">${name}</button>`;
 });
-[0, 1, 2, 5, 3, 4].forEach((i) => {
-  const [name, image, short] = services[i];
-  $("#cards").innerHTML +=
-    `<button class="card" data-service="${i}">${[2, 5].includes(i) ? `<video autoplay muted loop playsinline disablepictureinpicture preload="none" poster="assets/${image}-poster.webp" src="assets/${image}.mp4" aria-hidden="true"></video>` : `<img loading="lazy" src="assets/${image}.webp" alt="">`}<div><strong>${name}${icon("arrow-up-right")}</strong><p>${short}</p></div></button>`;
-});
+if ($("#cards")) {
+  [0, 1, 2, 5, 3, 4].forEach((i) => {
+    const [name, image, short] = services[i];
+    $("#cards").innerHTML +=
+      `<button class="card" data-service="${i}">${[2, 5].includes(i) ? `<video autoplay muted loop playsinline disablepictureinpicture preload="none" poster="assets/${image}-poster.webp" src="assets/${image}.mp4" aria-hidden="true"></video>` : `<img loading="lazy" src="assets/${image}.webp" alt="">`}<div><strong>${name}${icon("arrow-up-right")}</strong><p>${short}</p></div></button>`;
+  });
+}
 function detail(i) {
   const [name, image, , description, capacity] = services[i];
   show(
@@ -176,12 +179,14 @@ document.addEventListener("click", (e) => {
   if (photo !== undefined) viewPart(+photo);
 });
 let project = 0;
-$("#parts").innerHTML = parts
-  .map(
-    ([image, name], i) =>
-      `<button data-thumb="${i}" aria-label="${name}"><img loading="lazy" src="assets/${image}.webp" alt=""></button>`,
-  )
-  .join("");
+if ($("#parts")) {
+  $("#parts").innerHTML = parts
+    .map(
+      ([image, name], i) =>
+        `<button data-thumb="${i}" aria-label="${name}"><img loading="lazy" src="assets/${image}.webp" alt=""></button>`,
+    )
+    .join("");
+}
 function selectPart(i) {
   project = (i + parts.length) % parts.length;
   const [image, name, text] = parts[project];
@@ -198,9 +203,11 @@ function selectPart(i) {
 document
   .querySelectorAll("[data-thumb]")
   .forEach((b, i) => (b.onclick = () => selectPart(i)));
-$("#prior").onclick = () => selectPart(project - 1);
-$("#after").onclick = () => selectPart(project + 1);
-selectPart(0);
+if ($("#parts")) {
+  $("#prior").onclick = () => selectPart(project - 1);
+  $("#after").onclick = () => selectPart(project + 1);
+  selectPart(0);
+}
 document.addEventListener("keydown", (e) => {
   if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
   const delta = e.key === "ArrowLeft" ? -1 : 1;
@@ -235,13 +242,15 @@ function updateControl() {
     ? icon("play")
     : '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></svg>';
 }
-heroFilm.onplay = heroFilm.onpause = updateControl;
-playback.onclick = () => {
-  playHero = heroFilm.paused;
-  if (playHero) heroFilm.play().catch(updateControl);
-  else heroFilm.pause();
-};
-updateControl();
+if ($("#heroFilm")) {
+  heroFilm.onplay = heroFilm.onpause = updateControl;
+  playback.onclick = () => {
+    playHero = heroFilm.paused;
+    if (playHero) heroFilm.play().catch(updateControl);
+    else heroFilm.pause();
+  };
+  updateControl();
+}
 const visibility = new IntersectionObserver((entries) => {
   for (const { target, isIntersecting } of entries) {
     if (isIntersecting && (target === heroFilm ? playHero : !motion.matches))

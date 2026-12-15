@@ -34,3 +34,14 @@ All photography, video and company branding came from the [AMI Machining media l
 The banner uses 00:49.6–01:08.1 from the supplied [AMI web introduction](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Introduction-Web.mp4), matching the original homepage file. The clip keeps its original 1280 × 448 video stream and aspect ratio. The facility reel joins 00:04.2–00:09.8 and 00:17.45–00:45.2 of the shop video to skip CNC turning.
 
 AMI's Divi stylesheet uses #14213D on the header and footer, #303030 on the main section and #FFFFFF for lettering.
+
+## [Machines](https://wireedm.com/facility/)
+
+- [dmu65](https://wireedm.com/wp-content/uploads/2018/01/dmu65MonoBlock.jpg)
+- [agie](https://wireedm.com/wp-content/uploads/2018/02/IMG_8231.jpg)
+- [puma](https://wireedm.com/wp-content/uploads/2021/05/Doosan-Running.jpg)
+- [topsolid](https://wireedm.com/wp-content/uploads/2021/05/DoosanPuma2100syTopSolid.jpg)
+- [inspection](https://wireedm.com/wp-content/uploads/2018/01/inspection061201.jpg)
+- The grinder uses the shop’s [Okamoto video](https://wireedm.com/wp-content/uploads/2021/04/Surface-Grinding-W.mp4) still listed above.
+
+Machine data comes from AMI’s [facility](https://wireedm.com/facility/), [wire EDM](https://wireedm.com/cnc-services/wire-edm/), [small hole EDM](https://wireedm.com/cnc-services/small-hole-edm/), [gallery](https://wireedm.com/gallery/) and [homepage](https://wireedm.com/). The wire EDM table gives the best achievable tolerance from the service page, subject to job-specific review.

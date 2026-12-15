@@ -1578,3 +1578,14 @@ dt {
   height: auto;
   aspect-ratio: 16 / 9;
 }
+
+/* Keep the six navigation links on one line between menu breakpoints. */
+@media (min-width: 901px) {
+  .bar nav {
+    gap: clamp(14px, 1.65vw, 32px);
+    white-space: nowrap;
+  }
+  .bar {
+    gap: 1.4vw;
+  }
+}
