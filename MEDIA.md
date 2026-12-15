@@ -45,3 +45,5 @@ AMI's Divi stylesheet uses #14213D on the header and footer, #303030 on the main
 - The grinder uses the shop’s [Okamoto video](https://wireedm.com/wp-content/uploads/2021/04/Surface-Grinding-W.mp4) still listed above.
 
 Machine data comes from AMI’s [facility](https://wireedm.com/facility/), [wire EDM](https://wireedm.com/cnc-services/wire-edm/), [small hole EDM](https://wireedm.com/cnc-services/small-hole-edm/), [gallery](https://wireedm.com/gallery/) and [homepage](https://wireedm.com/). The wire EDM table gives the best achievable tolerance from the service page, subject to job-specific review.
+
+- [Original AMI logo on navy for formatted email copies](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Logo.png)

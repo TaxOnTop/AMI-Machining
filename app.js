@@ -203,7 +203,8 @@ function selectPart(i) {
   $("#projectImage").alt = name;
   $("#projectName").textContent = name;
   $("#projectText").textContent = text;
-  $("#index").textContent = String(project + 1).padStart(2, "0") + " / " + parts.length;
+  $("#index").textContent =
+    String(project + 1).padStart(2, "0") + " / " + parts.length;
   $("#featured").dataset.photo = project;
   document
     .querySelectorAll("[data-thumb]")
@@ -459,65 +460,163 @@ function step(n) {
   ];
   show(
     intro +
-      `<form><dl>${details.map(([key, value]) => `<div><dt>${key}</dt><dd></dd></div>`).join("")}</dl><label>Email address<input type="email" name="email" autocomplete="email" required maxlength="150" placeholder="you@company.com"></label><p id="status" role="status">${quoteEndpoint ? "AMI will email you about pricing and timing." : "Send the draft in your email app. It goes to " + sales + " with you copied. You can add drawings and details there."}</p><div class="foot">${back}<button class="btn">${quoteEndpoint ? "Send request" : "Open email draft"} ${icon("mail")}</button></div>${quoteEndpoint ? "" : '<div class="alternatives"><button type="button" id="gmail">Open in Gmail</button><button type="button" id="copy">Copy request</button></div>'}</form>`,
+      `
+    <form id="review">
+      <dl>${details.map(([key]) => `<div><dt>${key}</dt><dd></dd></div>`).join("")}</dl>
+      <div class="contact-fields">
+        <label>Email address<input type="email" name="email" autocomplete="email" required maxlength="150" placeholder="you@company.com"></label>
+        <label>Name <span>(optional)</span><input name="customer" autocomplete="name" maxlength="60" placeholder="First and last name"></label>
+      </div>
+      <p id="status" role="status">${quoteEndpoint ? "AMI will email you about pricing and timing." : "Gmail will open with your request addressed to " + sales + " and you CC’d. Attach drawings if needed, then press Send."}</p>
+      ${
+        quoteEndpoint
+          ? '<button class="btn" type="submit">Send request</button>'
+          : `<button id="gmail" class="btn" type="submit">${icon("mail")} Open in Gmail ${icon("arrow-up-right")}</button>`
+      }
+      <div class="foot">${back}${quoteEndpoint ? "" : `<button type="button" id="copy">${icon("copy")} Copy request</button>`}</div>
+      <div id="copyStatus" role="status"></div>
+    </form>`,
   );
-  const form = $("form");
+  const form = $("#review");
   form
     .querySelectorAll("dd")
     .forEach((dd, i) => (dd.textContent = details[i][1]));
   form.elements.email.value = r.email || "";
+  form.elements.customer.value = r.customer || "";
+  function readContact() {
+    r.email = form.elements.email.value.trim();
+    r.customer = form.elements.customer.value.trim();
+  }
   $("#back").onclick = () => {
-    r.email = form.elements.email.value;
+    readContact();
     step(3);
   };
-  const subject = "Quote request – " + details[0][1] + " – " + r.quantity;
-  function draft() {
-    r.email = form.elements.email.value.trim();
-    return [
-      "Hello AMI,",
-      "",
-      "Could you let me know what you need to quote this project?",
-      "",
-      ...details.map((pair) => pair.join(": ")),
-      "Contact: " + r.email,
-      ...(r.specific ? [] : ["For AMI to evaluate: " + processHint()]),
-    ].join("\n");
-  }
-  if ($("#gmail"))
-    $("#gmail").onclick = () => {
-      if (!form.reportValidity()) return;
-      const body = draft();
-      const params = new URLSearchParams({
+  if (!quoteEndpoint) {
+    // Native GET keeps the first click (or Enter) tied to the Gmail navigation.
+    form.action = "https://mail.google.com/mail/";
+    form.method = "get";
+    form.target = "_blank";
+    form.rel = "noopener noreferrer";
+    form.addEventListener("formdata", ({ formData }) => {
+      const { subject, body } = quoteMessage();
+      formData.delete("email");
+      formData.delete("customer");
+      for (const [key, value] of Object.entries({
         view: "cm",
         fs: "1",
         to: sales,
         cc: r.email,
         su: subject,
         body,
-      });
-      window.open(
-        "https://mail.google.com/mail/?" + params.toString(),
-        "_blank",
-        "noopener,noreferrer",
-      );
-    };
-  if ($("#copy"))
+      }))
+        formData.set(key, value);
+    });
+    const feedback = $("#copyStatus");
+    form.oninput = () => feedback.replaceChildren();
     $("#copy").onclick = async () => {
       if (!form.reportValidity()) return;
-      const text = draft();
+      const { subject, body, closing } = quoteMessage();
+      const text = "Subject: " + subject + "\n\n" + body;
+      const manual = () => {
+        const field = document.createElement("textarea");
+        field.readOnly = true;
+        field.rows = 6;
+        field.value = text;
+        field.setAttribute("aria-label", "Quote request to copy");
+        feedback.replaceChildren("Select and copy your request below.", field);
+        field.select();
+      };
       try {
-        await navigator.clipboard.writeText(text);
-        $("#copy").textContent = "Copied";
+        if (!navigator.clipboard?.write || !window.ClipboardItem)
+          throw new Error();
+        const formatted = document.createElement("div");
+        const message = document.createElement("div");
+        message.style.whiteSpace = "pre-wrap";
+        message.textContent = text.slice(0, -closing.length);
+        const thanks = document.createElement("strong");
+        thanks.style.cssText =
+          "display:block;font-size:22px;color:#14213d;margin:16px 0";
+        thanks.textContent = "Thank you for contacting AMI Machining!";
+        const logo = document.createElement("img");
+        logo.src = new URL("assets/ami-email.png", document.baseURI).href;
+        logo.width = 154;
+        logo.alt = "AMI Machining";
+        formatted.append(message, thanks, logo);
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/plain": new Blob([text], { type: "text/plain" }),
+            "text/html": new Blob([formatted.outerHTML], { type: "text/html" }),
+          }),
+        ]);
       } catch {
-        const pre = document.createElement("pre");
-        pre.textContent = text;
-        $("#copy").replaceWith(pre);
-        window.getSelection().selectAllChildren(pre);
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          manual();
+          return;
+        }
       }
+      feedback.textContent =
+        "Copied. Paste your request into an email to " + sales + ".";
     };
+    return;
+  }
+  function quoteMessage() {
+    readContact();
+    const project =
+      r.specific ||
+      ["New part", "Replacement", "Part modification", "Project consultation"][
+        r.job
+      ];
+    const tags = [
+      "Round",
+      "Through-cut",
+      "Pocket",
+      "Small holes",
+      "Flat finish",
+      "Other",
+    ];
+    const geometry = r.specific
+      ? ""
+      : r.features
+          .slice()
+          .sort()
+          .map((i) => tags[i])
+          .join(", ");
+    const note = r.description.trim().replace(/\s+/g, " ");
+    const part = note.length > 48 ? note.slice(0, 47) + "…" : note;
+    const subject = [
+      "Quote request",
+      r.customer || r.email,
+      project,
+      part,
+      geometry,
+      r.quantity,
+      r.material,
+      r.timing,
+    ]
+      .filter(Boolean)
+      .map((value) => value.replace(/[|\r\n]+/g, " "))
+      .join(" | ");
+    const closing = "THANK YOU FOR CONTACTING AMI MACHINING!";
+    const body = [
+      "Hello AMI Machining,",
+      "",
+      "Please quote the following project and let me know the expected lead time.",
+      "",
+      ...details.map((pair) => pair.join(": ")),
+      ...(r.specific ? [] : ["For AMI to evaluate: " + processHint()]),
+      "",
+      ...(r.customer ? ["Name: " + r.customer] : []),
+      "Email: " + r.email,
+      "",
+      closing,
+    ].join("\n");
+    return { subject, body, closing };
+  }
   form.onsubmit = async (e) => {
     e.preventDefault();
-    const summary = draft();
+    readContact();
     if (quoteEndpoint) {
       const submit = form.querySelector(".btn");
       submit.disabled = true;
@@ -547,18 +646,5 @@ function step(n) {
       }
       return;
     }
-    $("#status").textContent =
-      "Send the draft in your email app. If it didn’t open, use Gmail or copy your request and email " +
-      sales +
-      ".";
-    location.href =
-      "mailto:" +
-      sales +
-      "?cc=" +
-      encodeURIComponent(r.email) +
-      "&subject=" +
-      encodeURIComponent(subject) +
-      "&body=" +
-      encodeURIComponent(summary);
   };
 }
