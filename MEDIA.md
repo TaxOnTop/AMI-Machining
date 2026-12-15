@@ -31,7 +31,6 @@ All photography, video and company branding came from the [AMI Machining media l
 
 ## Homepage film
 
-The hero uses the two MP4 sources from the video elements in the [original homepage HTML](https://wireedm.com/). The local versions start at the milling sequence, end before shipping, and preserve the original video streams.
+The banner uses 00:49.6–01:08.1 from the supplied [AMI web introduction](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Introduction-Web.mp4), matching the original homepage file. The clip keeps its original 1280 × 448 video stream and aspect ratio. The separate facility reel is unchanged.
 
-- [Desktop](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Introduction-Web.mp4) → hero-Web.mp4 and poster
-- [Mobile](https://wireedm.com/wp-content/uploads/2021/04/AMI-Machining-Introduction-Mobile.mp4) → hero-Mobile.mp4
+AMI's Divi stylesheet uses #14213D on the header and footer, #303030 on the main section and #FFFFFF for lettering.

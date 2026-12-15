@@ -51,23 +51,46 @@ const services = [
   ["Help me choose", "fixture", "Other parts or multiple processes"],
 ];
 const parts = [
-  ["array", "Prototype antenna array"],
-  ["gear", "Precision involute gear"],
-  ["covers", "CNC-milled cover plates"],
-  ["turning", "CNC-turned components"],
-  ["pins", "Injection mold core pins"],
-  ["race", "Five-axis machining"],
-  ["probe", "Checking part alignment"],
-  ["mill", "Milling hardened tool steel"],
-  ["fixture", "Specialty fixture"],
-  ["wave", "Satellite waveguide transformer"],
-  ["springs", "Contact springs"],
-  ["carbide", "Carbide wafers"],
-  ["antenna", "Aluminum antenna prototype"],
-  ["sample", "Wire EDM sample"],
-  ["plate", "Machined pockets"],
-  ["micro", "Small hole detail"],
-  ["tooling", "Machined fixture"],
+  [
+    "array",
+    "Prototype antenna array",
+    "AMI used fine wire EDM to cut the closely spaced fins of this aluminum alloy array. The penny shows the scale of the channels.",
+  ],
+  [
+    "gear",
+    "Precision gear",
+    "Each tooth on this prototype gear follows an involute curve, cut with wire EDM. The dime gives a sense of the finished size.",
+  ],
+  [
+    "covers",
+    "Cover plates",
+    "These matching cover plates were CNC milled for a racing application.",
+  ],
+  [
+    "pins",
+    "Injection mold tooling",
+    "The slot in this core pin measures just 0.0115 inches across. AMI cut it with wire EDM.",
+  ],
+  [
+    "fixture",
+    "Custom fixture",
+    "This fixture holds a part in position while a second machining operation is performed.",
+  ],
+  [
+    "wave",
+    "Satellite waveguide",
+    "This small transformer combines copper and Monel. AMI turned, milled and wire-cut the component for microwave amplification.",
+  ],
+  [
+    "carbide",
+    "Carbide lettering",
+    "A wire electrode cut these individual letters from 1 mm tungsten carbide wafers.",
+  ],
+  [
+    "sample",
+    "Interlocking profiles",
+    "The matching wire-cut profiles fit together with almost no clearance.",
+  ],
 ];
 const modal = $("#modal"),
   content = $("#content");
@@ -108,6 +131,9 @@ document.addEventListener("keydown", (e) => {
 links.innerHTML = '<a href="#capabilities">All capabilities</a>';
 services.slice(0, 6).forEach(([name, image, short], i) => {
   links.innerHTML += `<button data-service="${i}">${name}</button>`;
+});
+[2, 0, 1, 5, 3, 4].forEach((i) => {
+  const [name, image, short] = services[i];
   $("#cards").innerHTML +=
     `<button class="card" data-service="${i}">${[2, 5].includes(i) ? `<video autoplay muted loop playsinline disablepictureinpicture preload="none" poster="assets/${image}-poster.webp" src="assets/${image}.mp4" aria-hidden="true"></video>` : `<img loading="lazy" src="assets/${image}.webp" alt="">`}<div><strong>${name}${icon("arrow-up-right")}</strong><p>${short}</p></div></button>`;
 });
@@ -129,18 +155,42 @@ document.addEventListener("click", (e) => {
   }
   if (photo !== undefined) viewPart(+photo);
 });
+let project = 0;
 $("#parts").innerHTML = parts
   .map(
     ([image, name], i) =>
-      `<button class="photo" data-photo="${i}" ${i >= 6 ? "hidden" : ""}><img loading="lazy" src="assets/${image}.webp" alt=""><span>${name}</span></button>`,
+      `<button data-thumb="${i}" aria-label="${name}"><img loading="lazy" src="assets/${image}.webp" alt=""></button>`,
   )
   .join("");
-$("#more").onclick = () => {
-  document.querySelectorAll(".photo").forEach((el) => (el.hidden = false));
-  $("#more").hidden = true;
-  document.querySelectorAll(".photo")[6].focus();
-};
+function selectPart(i) {
+  project = (i + parts.length) % parts.length;
+  const [image, name, text] = parts[project];
+  $("#projectImage").src = "assets/" + image + ".webp";
+  $("#projectImage").alt = name;
+  $("#projectName").textContent = name;
+  $("#projectText").textContent = text;
+  $("#index").textContent = String(project + 1).padStart(2, "0") + " / 08";
+  $("#featured").dataset.photo = project;
+  document
+    .querySelectorAll("[data-thumb]")
+    .forEach((b, i) => b.setAttribute("aria-pressed", i === project));
+}
+document
+  .querySelectorAll("[data-thumb]")
+  .forEach((b, i) => (b.onclick = () => selectPart(i)));
+$("#prior").onclick = () => selectPart(project - 1);
+$("#after").onclick = () => selectPart(project + 1);
+selectPart(0);
+document.addEventListener("keydown", (e) => {
+  if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+  const delta = e.key === "ArrowLeft" ? -1 : 1;
+  if (modal.open && $("#left"))
+    viewPart((project + delta + parts.length) % parts.length);
+  else if (!modal.open && document.activeElement.closest("#gallery"))
+    selectPart(project + delta);
+});
 function viewPart(i) {
+  selectPart(i);
   const [image, name] = parts[i];
   show(
     `<h2 id="title">${name}</h2><img src="assets/${image}.webp" alt="${name}"><div class="foot"><button id="left">← Previous</button>${i + 1} / ${parts.length}<button id="right">Next →</button></div>`,
@@ -294,7 +344,7 @@ function step(n) {
     const selected = new Set(request.features || []);
     show(
       intro +
-        '<p>Choose all that apply. AMI will work out how to make it.</p><div class="options multi">' +
+        '<p class="choose">Choose all that apply</p><div class="options multi">' +
         features
           .map(
             ([name, hint], i) =>
@@ -310,6 +360,9 @@ function step(n) {
         b.setAttribute("aria-pressed", selected.has(i)),
       );
       $("#continue").disabled = !selected.size;
+      $(".choose").textContent =
+        "Choose all that apply" +
+        (selected.size ? " · " + selected.size + " selected" : "");
     }
     buttons.forEach(
       (b, i) =>
