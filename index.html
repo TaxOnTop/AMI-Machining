@@ -15,8 +15,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="style.css?v=7" />
-    <script defer src="app.js?v=7"></script>
+    <link rel="stylesheet" href="style.css?v=8" />
+    <script defer src="app.js?v=8"></script>
   </head>
   <body id="top">
     <header>
@@ -31,9 +31,24 @@
             </button>
             <div id="links" hidden></div>
           </div>
-          <a href="#facility">Facility</a><a href="#about">About Us</a
-          ><a href="#gallery">Gallery</a><a href="#contact">Contact</a>
-          <a href="machines.html">Machines</a>
+          <div class="sub">
+            <div class="machine-nav">
+              <a href="machines.html">Machines</a>
+              <button id="machineDrop" aria-expanded="false" aria-controls="machineLinks" aria-label="Machine categories">
+                <i data-i="chevron-down"></i>
+              </button>
+            </div>
+            <div id="machineLinks" hidden>
+              <a href="machines.html#milling">5-Axis Milling</a>
+              <a href="machines.html#edm">EDM</a>
+              <a href="machines.html#turning">CNC Turning</a>
+              <a href="machines.html#grinding">Surface Grinding</a>
+            </div>
+          </div>
+          <a href="#facility">Facility</a>
+          <a href="#gallery">Gallery</a>
+          <a href="#about">About Us</a>
+          <a href="#contact">Contact</a>
         </nav>
         <a class="phone" href="tel:+12087723996"
           ><i data-i="phone"></i>208-772-3996</a
