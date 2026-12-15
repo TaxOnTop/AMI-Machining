@@ -858,3 +858,248 @@ pre {
     scroll-behavior: auto !important;
   }
 }
+html {
+  color-scheme: dark;
+  --ink: #f5f6f7;
+}
+body,
+header,
+footer.dark {
+  background: #070809;
+}
+p,
+.stats small,
+.options small,
+.dark p {
+  color: #bec3c8;
+}
+.statbg,
+#facility,
+.card,
+#links,
+dialog,
+pre {
+  background: #101214;
+  color: #f6f6f7;
+  border-color: #282b2d;
+}
+#links > *:hover,
+#close,
+.progress {
+  background: #272a2c;
+  color: white;
+}
+#close,
+#gallery,
+.stats > div {
+  border-color: #35383b;
+}
+.card {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+}
+.card div,
+.card img,
+.card video {
+  width: 100%;
+}
+.card video,
+video.reel {
+  object-fit: cover;
+  pointer-events: none;
+  max-height: none;
+}
+.card video {
+  aspect-ratio: 1.65;
+}
+.card img,
+.card video {
+  background: #1b1e20;
+}
+.card:hover {
+  border-color: #747575;
+}
+.shop-copy {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 4vw;
+  align-items: center;
+  margin-bottom: 38px;
+}
+.shop-copy p + p {
+  margin-top: 12px;
+}
+.reel {
+  aspect-ratio: 3.3;
+  border-radius: 8px;
+}
+.logo {
+  height: 62px;
+  width: 176px;
+  object-fit: cover;
+  filter: grayscale(1);
+}
+.btn.small {
+  height: 54px;
+  font-size: 16px;
+  padding-inline: 23px;
+}
+.actions .btn {
+  height: 66px;
+}
+.actions [data-quote] {
+  font-size: 18px;
+  padding: 0 32px;
+}
+.actions [data-quote] svg {
+  width: 24px;
+  height: 24px;
+}
+dialog {
+  border: 1px solid #34373b;
+}
+.options button,
+select,
+input {
+  background: #1a1d20;
+  color: white;
+  border: 1px solid #3b3e41;
+}
+.options button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 85px;
+  padding: 17px;
+}
+.options button:hover,
+.options .chosen {
+  border-color: var(--o);
+  background: #302019;
+}
+.options svg {
+  color: var(--o);
+  width: 25px;
+  height: 25px;
+}
+.options small {
+  line-height: 1.45;
+}
+dialog p {
+  margin-bottom: 18px;
+}
+select {
+  cursor: pointer;
+}
+dl {
+  font-size: 14px;
+}
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid #313437;
+  padding: 9px 0;
+  gap: 12px;
+}
+dd {
+  margin: 0;
+  text-align: right;
+}
+dt,
+#copy {
+  color: #b6babe;
+}
+#copy {
+  font-size: 14px;
+  text-decoration: underline;
+  margin-top: 18px;
+}
+:focus-visible {
+  outline: 2px solid var(--o);
+  outline-offset: 3px;
+}
+@media (max-width: 1250px) {
+  .phone {
+    display: none;
+  }
+}
+@media (max-width: 1024px) {
+  .logo {
+    width: 144px;
+    height: 52px;
+  }
+  .btn.small {
+    font-size: 14px;
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 900px) {
+  .shop-copy {
+    display: block;
+  }
+  .reel {
+    aspect-ratio: 2.4;
+  }
+  .btn.small {
+    height: 48px;
+  }
+}
+@media (max-width: 620px) {
+  .btn.small {
+    height: 44px;
+    font-size: 13px;
+    padding-inline: 11px;
+  }
+  .actions [data-quote] {
+    height: 58px;
+    font-size: 16px;
+  }
+  .actions .outline {
+    height: 47px;
+  }
+  .logo {
+    width: 112px;
+    height: 46px;
+  }
+  .shop-copy h2 {
+    margin-bottom: 20px;
+  }
+  .reel {
+    aspect-ratio: 1.7;
+  }
+  .options {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .options button {
+    padding: 12px;
+    min-height: 56px;
+    font-size: 15px;
+  }
+  .options small {
+    margin-top: 3px;
+  }
+  .options svg {
+    width: 21px;
+  }
+  dialog p {
+    font-size: 14px;
+  }
+  .intro {
+    margin-bottom: 38px;
+  }
+}
+@media (max-width: 370px) {
+  .bar {
+    gap: 7px;
+  }
+  .btn.small {
+    font-size: 12px;
+    padding-inline: 8px;
+  }
+  .logo {
+    width: 90px;
+    height: 38px;
+  }
+}

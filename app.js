@@ -28,7 +28,7 @@ const services = [
   ],
   [
     "Sinker EDM",
-    "sinker",
+    "pins",
     "Mold cavities, blind pockets and fine details",
     "A shaped electrode forms a cavity without cutting through the workpiece. Also called conventional EDM, this process works well for deep ribs and hard-to-reach features in hardened tooling.",
     "Charmilles Roboform worktable: 700 × 500 mm.",
@@ -54,15 +54,18 @@ const parts = [
   ["array", "Prototype antenna array"],
   ["gear", "Precision involute gear"],
   ["covers", "CNC-milled cover plates"],
-  ["tip", "Mold slide tip"],
+  ["turning", "CNC-turned components"],
   ["pins", "Injection mold core pins"],
+  ["race", "Five-axis machining"],
   ["fixture", "Specialty fixture"],
   ["wave", "Satellite waveguide transformer"],
   ["springs", "Contact springs"],
   ["carbide", "Carbide wafers"],
   ["antenna", "Aluminum antenna prototype"],
   ["sample", "Wire EDM sample"],
-  ["wire", "Injection mold repair"],
+  ["plate", "Machined pockets"],
+  ["micro", "Small hole detail"],
+  ["tooling", "Machined fixture"],
 ];
 const modal = $("#modal"),
   content = $("#content");
@@ -104,7 +107,7 @@ links.innerHTML = '<a href="#capabilities">All capabilities</a>';
 services.slice(0, 6).forEach(([name, image, short], i) => {
   links.innerHTML += `<button data-service="${i}">${name}</button>`;
   $("#cards").innerHTML +=
-    `<button class="card" data-service="${i}"><img loading="lazy" src="assets/${image}.webp" alt=""><div><strong>${name}${icon("arrow-up-right")}</strong><p>${short}</p></div></button>`;
+    `<button class="card" data-service="${i}">${[2, 5].includes(i) ? `<video autoplay muted loop playsinline disablepictureinpicture preload="none" poster="assets/${image}-poster.webp" src="assets/${image}.mp4" aria-hidden="true"></video>` : `<img loading="lazy" src="assets/${image}.webp" alt="">`}<div><strong>${name}${icon("arrow-up-right")}</strong><p>${short}</p></div></button>`;
 });
 function detail(i) {
   const [name, image, , description, capacity] = services[i];
@@ -119,8 +122,8 @@ document.addEventListener("click", (e) => {
   const { service, quote, photo } = button.dataset;
   if (service !== undefined) detail(+service);
   if (quote !== undefined) {
-    request = { service: quote };
-    step(quote ? 2 : 1);
+    request = quote ? { specific: services[quote][0] } : {};
+    step(quote ? 3 : 1);
   }
   if (photo !== undefined) viewPart(+photo);
 });
@@ -138,10 +141,6 @@ function move(amount) {
 }
 $("#next").onclick = () => move(1);
 $("#prev").onclick = () => move(-1);
-$(".film").onclick = () =>
-  show(
-    '<h2 id="title">Shop tour</h2><video controls autoplay playsinline src="assets/shop.mp4"></video>',
-  );
 $("#parts").innerHTML = parts
   .map(
     ([image, name], i) =>
@@ -165,137 +164,228 @@ let request = {};
 // Optional HTTPS service that accepts a request and queues both emails.
 const quoteEndpoint = "";
 const sales = "sales@wireedm.com";
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+const visibility = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting } of entries) {
+    if (isIntersecting && !motion.matches) target.play().catch(() => {});
+    else target.pause();
+  }
+});
+function observeVideos() {
+  document.querySelectorAll("video").forEach((v) => {
+    v.muted = true;
+    v.autoplay = !motion.matches;
+    if (motion.matches) v.pause();
+    visibility.unobserve(v);
+    visibility.observe(v);
+  });
+}
+observeVideos();
+motion.addEventListener("change", observeVideos);
+
+const jobs = [
+  ["A new part", "A prototype or a production run", "box"],
+  ["A replacement", "Match a part I already have", "copy"],
+  ["A change to a part", "Add a feature or improve the finish", "ruler"],
+  ["Help me decide", "I’m still exploring options", "circle-help"],
+];
+const features = [
+  ["Round or cylindrical", "Shaft, pin or bushing", "CNC Turning"],
+  ["A cut all the way through", "Slot, profile or gear teeth", "Wire EDM"],
+  ["A pocket or recess", "An opening with a bottom", "Milling or sinker EDM"],
+  ["Very small holes", "Narrow or deep openings", "Small hole EDM"],
+  ["A smooth, flat surface", "Flat faces or a fine finish", "Surface grinding"],
+  ["Other or not sure", "Discuss it by email", "Review with AMI"],
+];
+function processHint() {
+  if (request.specific) return request.specific;
+  if (request.material === "Plastic" && [1, 2, 3].includes(request.feature))
+    return "Check material and cutting method";
+  return features[request.feature][2];
+}
+const fields = [
+  [
+    "quantity",
+    "How many pieces?",
+    [
+      "1 piece",
+      "2–10 pieces",
+      "11–50 pieces",
+      "51–100 pieces",
+      "101–500 pieces",
+      "More than 500",
+      "Not sure yet",
+    ],
+  ],
+  [
+    "material",
+    "What material?",
+    [
+      "Not sure yet",
+      "Aluminum",
+      "Stainless steel",
+      "Steel",
+      "Titanium",
+      "Brass or copper",
+      "Plastic",
+      "Other",
+    ],
+  ],
+  [
+    "timing",
+    "When do you need it?",
+    [
+      "Flexible",
+      "As soon as possible",
+      "Within 2 weeks",
+      "Within a month",
+      "In 1–3 months",
+      "Later than 3 months",
+    ],
+  ],
+];
 function step(n) {
   const title = [
-    "What kind of part are you looking for?",
-    "What do you need made?",
-    "What’s a good email for you?",
-    "Review your quote request",
+    "What do you need?",
+    "What best describes the part?",
+    "A few quick details",
+    "Where can we reach you?",
   ][n - 1];
-  let body = "";
-  if (n === 1)
-    body =
-      '<p>Pick the closest match. You can add details next.</p><div class="options">' +
-      services
-        .map(
-          ([name, , desc], i) =>
-            `<button type="button" class="${request.service === String(i) ? "chosen" : ""}" data-choice="${i}">${name}<small>${desc}</small></button>`,
-        )
-        .join("") +
-      "</div>";
-  if (n === 2)
-    body = `<p>${services[request.service][0]}</p>
- <div class="row"><label>How many parts?<input type="number" required name="quantity" min="1" max="999999999" placeholder="Enter quantity"></label>
- <label>Material (optional)<input name="material" maxlength="65" placeholder="e.g. 6061 aluminum"></label></div>
- <label>When do you need them?<select name="timing"><option>Flexible / not sure</option><option>As soon as possible</option><option>Within 2 weeks</option><option>Within a month</option><option>1–3 months</option><option>More than 3 months</option></select></label>
- <label>Part description ${request.service === "7" ? "" : "(optional)"}<textarea rows="3" name="notes" ${request.service === "7" ? "required" : ""} maxlength="450" placeholder="Dimensions, tolerances, target date or other requirements"></textarea></label><p>${quoteEndpoint ? "Reply to your confirmation email to share a drawing." : "You can attach a drawing in your email app."}</p>`;
-  if (n === 3)
-    body = `<p>AMI will use this address to follow up about pricing and lead time.</p><label>Email address<input type="email" name="email" autocomplete="email" required maxlength="100" placeholder="you@company.com"></label><label>Your name<input name="customer" maxlength="65" required pattern=".*\\S.*" autocomplete="name"></label><div class="row"><label>Company (optional)<input name="company" maxlength="75" autocomplete="organization"></label><label>Phone (optional)<input type="tel" maxlength="30" name="phone" autocomplete="tel"></label></div>`;
-  if (n === 4)
-    body = `<pre></pre><div class="row"><button type="button" id="copy">${icon("copy")} Copy request</button><a id="save" download="AMI-quote-request.txt">Save as text ↓</a></div>${quoteEndpoint ? '<p>Send this request to AMI sales and receive an email confirmation. AMI will review the details before quoting a price.</p><p id="status" role="status"></p>' : `<p><strong>Send the draft from your email app.</strong> It’s addressed to ${sales} with you copied. Attach any drawings before sending. AMI will review your request before quoting a price.</p><p>If your email app doesn’t open, copy the request and email it to ${sales}.</p>`}`;
-  show(
-    `<div class="tag">Quote · Step ${n} of 4</div><div class="progress"><div style="width:${n * 25}%"></div></div><h2 id="title">${title}</h2><form>${body}${n > 1 ? `<div class="foot"><button type="button" id="back">← Back</button><button class="btn">${["", "", "Continue", "Review request", quoteEndpoint ? "Send request" : "Open email draft"][n]} ${icon(n === 4 ? "mail" : "arrow-right")}</button></div>` : ""}</form>`,
-  );
-  const form = $("form");
-  if (n === 1) {
-    form.querySelectorAll("button").forEach(
+  const start = request.specific ? 3 : 1;
+  const intro = `<div class="tag">Quote · Step ${n - start + 1} of ${5 - start}</div><div class="progress"><div style="width:${((n - start + 1) * 100) / (5 - start)}%"></div></div><h2 id="title">${title}</h2>`;
+  const back = '<button type="button" id="back">← Back</button>';
+  if (n <= 2) {
+    const key = n === 1 ? "job" : "feature";
+    const items = n === 1 ? jobs : features;
+    show(
+      intro +
+        `<p>${n === 1 ? "Choose one to get started. No drawings needed." : "Pick the closest match. AMI will work out how to make it."}</p><div class="options">${items.map(([name, hint, symbol], i) => `<button class="${request[key] === i ? "chosen" : ""}" data-choice="${i}">${n === 1 ? icon(symbol) : ""}<span>${name}<small>${hint}</small></span></button>`).join("")}</div>${n === 2 ? `<div class="foot">${back}</div>` : ""}`,
+    );
+    document.querySelectorAll("[data-choice]").forEach(
       (b) =>
         (b.onclick = () => {
-          request.service = b.dataset.choice;
-          step(2);
+          request[key] = +b.dataset.choice;
+          step(n + 1);
         }),
     );
+    if (n === 2) $("#back").onclick = () => step(1);
     return;
   }
-  for (const field of form.elements)
-    if (field.name && request[field.name]) field.value = request[field.name];
-  const read = () => {
-    for (const [key, value] of new FormData(form)) request[key] = value.trim();
-  };
-  $("#back").onclick = () => {
-    read();
-    step(n - 1);
-  };
-  if (n === 4) {
-    const r = request;
-    const subject =
-      "Quote request – " + services[r.service][0] + " – Qty " + r.quantity;
-    const summary = [
-      subject,
-      "Material: " + (r.material || "To be determined"),
-      "Time frame: " + r.timing,
-      r.notes && "Details: " + r.notes,
-      "",
-      "Requested by: " + r.customer,
-      r.company && "Company: " + r.company,
-      "Email: " + r.email,
-      r.phone && "Phone: " + r.phone,
-    ]
-      .filter((x) => x)
-      .join("\n");
-    $("pre").textContent = summary;
-    $("#save").href =
-      "data:text/plain;charset=utf-8," + encodeURIComponent(summary);
-    $("#copy").onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(summary);
-        $("#copy").textContent = "Copied";
-      } catch {
-        window.getSelection().selectAllChildren($("pre"));
-        $("#copy").textContent = "Selected — copy text";
-      }
+  if (n === 3) {
+    show(
+      intro +
+        `<p>Estimates are fine. You can sort out the specifics by email.</p><form>${fields.map(([key, label, choices]) => `<label>${label}<select required name="${key}">${key === "quantity" ? '<option value="" disabled selected>Choose a range</option>' : ""}${choices.map((choice) => `<option>${choice}</option>`).join("")}</select></label>`).join("")}<div class="foot">${back}<button class="btn">Continue ${icon("arrow-right")}</button></div></form>`,
+    );
+    const form = $("form");
+    for (const [key] of fields)
+      if (request[key]) form.elements[key].value = request[key];
+    const save = () =>
+      Object.assign(request, Object.fromEntries(new FormData(form)));
+    $("#back").onclick = () => {
+      save();
+      if (request.specific) {
+        delete request.specific;
+        step(1);
+      } else step(2);
     };
-    form.onsubmit = async (e) => {
-      e.preventDefault();
-      if (quoteEndpoint) {
-        const submit = form.querySelector(".btn");
-        submit.disabled = true;
-        $("#back").disabled = true;
-        const status = $("#status");
-        status.textContent = "Sending request…";
-        try {
-          const result = await fetch(quoteEndpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ...r, service: services[r.service][0] }),
-            signal: AbortSignal.timeout(15000),
-          });
-          if (!result.ok || (await result.json()).accepted !== true)
-            throw Error();
-          if (form.isConnected && modal.open)
-            show(
-              '<div class="tag">AMI Machining</div><h2 id="title">Request received</h2><p>Check your inbox for a confirmation. AMI will review your part details and follow up with pricing and timing.</p>',
-            );
-        } catch {
-          status.textContent =
-            "We couldn’t confirm delivery. Check your inbox or contact " +
-            sales +
-            " before trying again.";
-          submit.disabled = false;
-          if (form.isConnected) $("#back").disabled = false;
-        }
-        return;
-      }
-      location.href =
-        "mailto:" +
-        sales +
-        "?cc=" +
-        encodeURIComponent(r.email) +
-        "&subject=" +
-        encodeURIComponent(subject) +
-        "&body=" +
-        encodeURIComponent(summary);
-    };
-  } else {
     form.onsubmit = (e) => {
       e.preventDefault();
-      read();
-      if (n === 2 && request.service === "7" && !request.notes) {
-        form.elements.notes.value = "";
-        form.reportValidity();
-        return;
-      }
-      step(n + 1);
+      save();
+      step(4);
     };
+    return;
   }
+  const r = request;
+  const details = [
+    ...(r.specific
+      ? [["Service", r.specific]]
+      : [
+          ["Project", jobs[r.job][0]],
+          ["Part", features[r.feature][0]],
+        ]),
+    ["Quantity", r.quantity],
+    ["Material", r.material],
+    ["Timing", r.timing],
+  ];
+  show(
+    intro +
+      `<form><dl>${details.map(([key, value]) => `<div><dt>${key}</dt><dd>${value}</dd></div>`).join("")}</dl><label>Email address<input type="email" name="email" autocomplete="email" required maxlength="150" placeholder="you@company.com"></label><p id="status" role="status">${quoteEndpoint ? "AMI will email you about pricing and timing." : "Send the draft in your email app. It goes to " + sales + " with you copied. You can add drawings and details there."}</p><div class="foot">${back}<button class="btn">${quoteEndpoint ? "Send request" : "Open email draft"} ${icon("mail")}</button></div>${quoteEndpoint ? "" : '<button type="button" id="copy">Copy request instead</button>'}</form>`,
+  );
+  const form = $("form");
+  form.elements.email.value = r.email || "";
+  $("#back").onclick = () => {
+    r.email = form.elements.email.value;
+    step(3);
+  };
+  const subject = "Quote request – " + details[0][1] + " – " + r.quantity;
+  function draft() {
+    r.email = form.elements.email.value.trim();
+    return [
+      "Hello AMI,",
+      "",
+      "Could you let me know what you need to quote this project?",
+      "",
+      ...details.map((pair) => pair.join(": ")),
+      "Contact: " + r.email,
+      ...(r.specific
+        ? []
+        : ["Possible process for AMI to confirm: " + processHint()]),
+    ].join("\n");
+  }
+  if ($("#copy"))
+    $("#copy").onclick = async () => {
+      if (!form.reportValidity()) return;
+      const text = draft();
+      try {
+        await navigator.clipboard.writeText(text);
+        $("#copy").textContent = "Copied";
+      } catch {
+        const pre = document.createElement("pre");
+        pre.textContent = text;
+        $("#copy").replaceWith(pre);
+        window.getSelection().selectAllChildren(pre);
+      }
+    };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const summary = draft();
+    if (quoteEndpoint) {
+      const submit = form.querySelector(".btn");
+      submit.disabled = true;
+      $("#back").disabled = true;
+      const status = $("#status");
+      status.textContent = "Sending request…";
+      try {
+        const result = await fetch(quoteEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...r, service: processHint() }),
+          signal: AbortSignal.timeout(15000),
+        });
+        if (!result.ok || (await result.json()).accepted !== true)
+          throw Error();
+        if (form.isConnected && modal.open)
+          show(
+            '<div class="tag">AMI Machining</div><h2 id="title">Request received</h2><p>Check your inbox for a confirmation. AMI will review your part details and follow up with pricing and timing.</p>',
+          );
+      } catch {
+        status.textContent =
+          "We couldn’t confirm delivery. Check your inbox or contact " +
+          sales +
+          " before trying again.";
+        submit.disabled = false;
+        if (form.isConnected) $("#back").disabled = false;
+      }
+      return;
+    }
+    location.href =
+      "mailto:" +
+      sales +
+      "?cc=" +
+      encodeURIComponent(r.email) +
+      "&subject=" +
+      encodeURIComponent(subject) +
+      "&body=" +
+      encodeURIComponent(summary);
+  };
 }
